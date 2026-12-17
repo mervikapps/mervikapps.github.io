@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldPLC by Mervik — Free Modbus Float32 Byte-Swap &amp; 4–20 mA PLC Calculator</title>
+  <meta name="description" content="Free instant Modbus 32-bit IEEE-754 Float byte/word swap calculator (ABCD, CDAB, BADC, DCBA) and 4–20 mA / Siemens S7 (0–27648) analog scaling tool. Get the 100% offline Android app FieldPLC." />
+  <meta name="keywords" content="modbus float32 converter, byte swap calculator, ABCD CDAB BADC DCBA, 4-20mA calculator, Siemens 27648 scaling, PLC analog calculator, FieldPLC, Mervik" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FieldPLC — Offline 4–20 mA, PLC &amp; Modbus Pocket Workbench" />
+  <meta property="og:description" content="Free online Modbus Float32 byte-swap &amp; 4–20 mA calculator + 100% offline, zero-ad Android app for PLC &amp; I&amp;C engineers." />
+  <meta property="og:image" content="https://mervikapps.github.io/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FieldPLC — Offline 4–20 mA, PLC &amp; Modbus Workbench" />
+  <meta name="twitter:description" content="Zero-ad offline Android workbench &amp; free Modbus Float32 / 4–20 mA web calculator by Mervik." />
+  <meta name="twitter:image" content="https://mervikapps.github.io/og-preview.png" />
+  <style>
+    :root {
+      --bg: #121311;
+      --surface: #1b1c19;
+      --well: #252622;
+      --outline: #3a3b35;
+      --ink: #f2f0e8;
+      --muted: #b5b2a6;
+      --orange: #ff8a2b;
+      --teal: #74b9b3;
+      --ok: #5ce08a;
+      --ok-bg: #122c1c;
+      --fault: #ff857a;
+      --byte-a: #ff8a2b;
+      --byte-b: #f2c94c;
+      --byte-c: #74b9b3;
+      --byte-d: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--outline); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.35rem; font-weight: 800; color: var(--orange); letter-spacing: 0.3px; }
+    .brand-sub { font-size: 0.82rem; color: var(--muted); }
+    .cta-btn {
+      display: inline-block; background: var(--orange); color: #121311; font-weight: 700;
+      padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 0.92rem;
+    }
+    .cta-btn:hover { opacity: 0.92; }
+    .hero { margin-bottom: 26px; }
+    .hero h1 { font-size: 1.7rem; margin: 0 0 8px; }
+    .hero p { color: var(--muted); margin: 0; max-width: 680px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--outline);
+      border-radius: 14px; padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--ink); }
+    .row { display: flex; gap: 10px; margin-bottom: 12px; }
+    .field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      background: var(--well); border: 1px solid var(--outline); color: var(--ink);
+      border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.95rem; width: 100%;
+    }
+    input:focus { outline: 1.5px solid var(--orange); border-color: var(--orange); }
+    .order-box {
+      background: var(--well); border: 1px solid transparent; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .order-box.best { background: var(--ok-bg); border-color: var(--ok); }
+    .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.84rem; font-weight: 700; }
+    .best-pill { font-size: 0.7rem; letter-spacing: 0.6px; color: var(--ok); }
+    .bytes { display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .word-frame {
+      display: inline-flex; gap: 4px; padding: 3px 5px; border-radius: 6px;
+      background: rgba(18, 19, 17, 0.55); border: 1px solid var(--outline);
+    }
+    .b { font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; padding: 2px 5px; border-radius: 4px; }
+    .bA { color: var(--byte-a); background: rgba(255,138,43,0.18); }
+    .bB { color: var(--byte-b); background: rgba(242,201,76,0.18); }
+    .bC { color: var(--byte-c); background: rgba(116,185,179,0.18); }
+    .bD { color: var(--byte-d); background: rgba(167,139,250,0.18); }
+    .val { font-family: ui-monospace, monospace; font-size: 1rem; font-weight: 700; }
+    .subval { font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--muted); }
+    .readout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .tile { background: var(--well); border-radius: 10px; padding: 10px; }
+    .tile .k { font-size: 0.74rem; color: var(--muted); }
+    .tile .v { font-family: ui-monospace, monospace; font-size: 1.05rem; font-weight: 700; color: var(--ok); margin-top: 2px; }
+    .app-banner {
+      margin-top: 24px; background: linear-gradient(135deg, #221d17 0%, #1b1c19 100%);
+      border: 1px solid var(--orange); border-radius: 14px; padding: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .app-banner h3 { margin: 0 0 6px; color: var(--orange); }
+    .app-banner p { margin: 0; color: var(--muted); max-width: 560px; font-size: 0.92rem; }
+    footer {
+      margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--outline);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    footer a { color: var(--teal); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div>
+          <div class="brand-title">FieldPLC</div>
+          <div class="brand-sub">by Mervik · Offline PLC &amp; I&amp;C Pocket Tools</div>
+        </div>
+      </div>
+      <a class="cta-btn" href="#download">Get Offline Android App</a>
+    </header>
+
+    <section class="hero">
+      <h1>Free Modbus Float32 Byte-Swap &amp; 4–20 mA Calculator</h1>
+      <p>Instant browser tool for PLC &amp; instrumentation engineers. Decode two 16-bit Modbus registers across all 4 byte orders simultaneously or scale 4–20 mA &amp; Siemens S7 (0–27648) values.</p>
+    </section>
+
+    <div class="grid">
+      <!-- Modbus Float32 Decoder -->
+      <div class="card">
+        <h2>Modbus 32-Bit Byte Order Decoder</h2>
+        <div class="row">
+          <div class="field">
+            <label for="r1">Reg N (Hex)</label>
+            <input id="r1" value="42C8" maxlength="6" oninput="updateModbus()" />
+          </div>
+          <div class="field">
+            <label for="r2">Reg N+1 (Hex)</label>
+            <input id="r2" value="0000" maxlength="6" oninput="updateModbus()" />
+          </div>
+        </div>
+        <div id="modbusOut"></div>
+      </div>
+
+      <!-- 4-20mA + Siemens S7 Scaler -->
+      <div class="card">
+        <h2>4–20 mA &amp; Siemens S7 Analog Scaler</h2>
+        <div class="row">
+          <div class="field">
+            <label for="lrv">LRV (0%)</label>
+            <input id="lrv" value="0" oninput="updateLoop()" />
+          </div>
+          <div class="field">
+            <label for="urv">URV (100%)</label>
+            <input id="urv" value="100" oninput="updateLoop()" />
+          </div>
+          <div class="field">
+            <label for="ma">Signal (mA)</label>
+            <input id="ma" value="12.0" oninput="updateLoop()" />
+          </div>
+        </div>
+        <div class="readout-grid">
+          <div class="tile"><div class="k">Span %</div><div class="v" id="outPct">50.00%</div></div>
+          <div class="tile"><div class="k">Process Value</div><div class="v" id="outPv">50.000</div></div>
+          <div class="tile"><div class="k">Siemens S7 Raw</div><div class="v" id="outS7">13824</div></div>
+        </div>
+        <div style="margin-top:12px; font-size:0.85rem; color:var(--muted);" id="outNamur">
+          NAMUR NE 43: Normal measuring range (3.8 – 20.5 mA)
+        </div>
+      </div>
+    </div>
+
+    <section class="app-banner" id="download">
+      <div>
+        <h3>Need this inside a plant with zero signal?</h3>
+        <p><strong>FieldPLC: 4-20mA &amp; Modbus</strong> runs 100% offline with zero ads on Android — includes animated NAMUR NE 43 gauge, PLC signal path &amp; SCL/ST code export, SINAMICS/CiA 402 bit profiles, RTD/Thermocouple + IEC/ANSI wire colors, Hydrostatic DP tank cutaway, and 5-point calibration PDF certificates.</p>
+      </div>
+      <!-- Replace href with live Google Play Store URL once published -->
+      <a class="cta-btn" href="https://play.google.com/store/apps/details?id=com.mericsvnc.fieldplc" target="_blank" rel="noopener">Google Play (Coming Soon)</a>
+    </section>
+
+    <footer>
+      <span>© 2026 Mervik · Built for field engineers</span>
+      <span><a href="./privacy-policy.html">Privacy Policy</a></span>
+    </footer>
+  </div>
+
+  <script>
+    function parseHex16(s) {
+      const clean = (s || "").trim().replace(/^0x/i, "");
+      if (!/^[0-9a-fA-F]{1,4}$/.test(clean)) return null;
+      return parseInt(clean, 16) & 0xFFFF;
+    }
+    function scoreFloat(v) {
+      if (!Number.isFinite(v)) return -1;
+      const a = Math.abs(v);
+      if (a === 0) return 0.5;
+      if (a < 1e-4 || a > 1e7) return -1;
+      let sc = (a >= 0.01 && a <= 10000) ? 50 : (a >= 0.0001 && a <= 100000 ? 25 : 5);
+      if (v > 0) sc += 10;
+      if (Math.abs(a - Math.round(a * 100) / 100) < 1e-4) sc += 20;
+      return sc;
+    }
+    function updateModbus() {
+      const r1 = parseHex16(document.getElementById("r1").value);
+      const r2 = parseHex16(document.getElementById("r2").value);
+      const out = document.getElementById("modbusOut");
+      if (r1 === null || r2 === null) {
+        out.innerHTML = '<div style="color:var(--fault);font-size:0.85rem;">Enter valid 16-bit hex (0000–FFFF).</div>';
+        return;
+      }
+      const bytes = {
+        A: (r1 >> 8) & 0xFF, B: r1 & 0xFF,
+        C: (r2 >> 8) & 0xFF, D: r2 & 0xFF
+      };
+      const orders = [
+        { code: "ABCD", label: "Big-Endian" },
+        { code: "CDAB", label: "Word-Swapped (Modicon/VFD)" },
+        { code: "BADC", label: "Byte-Swapped" },
+        { code: "DCBA", label: "Little-Endian" }
+      ];
+      const buf = new ArrayBuffer(4);
+      const view = new DataView(buf);
+      const rows = orders.map(o => {
+        const arr = [...o.code].map(k => bytes[k]);
+        arr.forEach((b, i) => view.setUint8(i, b));
+        const f = view.getFloat32(0, false);
+        const i32 = view.getInt32(0, false);
+        const u32 = view.getUint32(0, false);
+        return { ...o, f, i32, u32, score: (r1 || r2) ? scoreFloat(f) : -1 };
+      });
+      const best = rows.reduce((m, r) => r.score > (m ? m.score : 0) ? r : m, null);
+      out.innerHTML = rows.map(r => {
+        const isBest = best && best.code === r.code;
+        const w1 = [...r.code.slice(0,2)].map(k => `<span class="b b${k}">${k}:${bytes[k].toString(16).toUpperCase().padStart(2,'0')}</span>`).join("");
+        const w2 = [...r.code.slice(2,4)].map(k => `<span class="b b${k}">${k}:${bytes[k].toString(16).toUpperCase().padStart(2,'0')}</span>`).join("");
+        const fStr = Number.isFinite(r.f) ? Number(r.f.toPrecision(6)).toString() : String(r.f);
+        return `<div class="order-box ${isBest ? 'best' : ''}">
+          <div class="order-head">
+            <span style="color:${isBest ? 'var(--ok)' : 'var(--orange)'}">${r.label} · ${r.code}</span>
+            ${isBest ? '<span class="best-pill">BEST MATCH</span>' : ''}
+          </div>
+          <div class="bytes"><span class="word-frame">${w1}</span><span class="word-frame">${w2}</span></div>
+          <div class="val">Float32: ${fStr}</div>
+          <div class="subval">Int32 ${r.i32} · UInt32 ${r.u32}</div>
+        </div>`;
+      }).join("");
+    }
+    function updateLoop() {
+      const lrv = parseFloat(document.getElementById("lrv").value.replace(",", "."));
+      const urv = parseFloat(document.getElementById("urv").value.replace(",", "."));
+      const ma = parseFloat(document.getElementById("ma").value.replace(",", "."));
+      if ([lrv, urv, ma].some(Number.isNaN)) return;
+      const frac = (ma - 4) / 16;
+      const pv = lrv + frac * (urv - lrv);
+      const s7 = Math.round(frac * 27648);
+      document.getElementById("outPct").textContent = (frac * 100).toFixed(2) + "%";
+      document.getElementById("outPv").textContent = pv.toFixed(3);
+      document.getElementById("outS7").textContent = `${s7} (0x${(s7 & 0xFFFF).toString(16).toUpperCase().padStart(4,'0')})`;
+      const namur = document.getElementById("outNamur");
+      if (ma < 3.6) { namur.textContent = "NAMUR NE 43: FAULT — Wire break / underrange (< 3.6 mA)"; namur.style.color = "var(--fault)"; }
+      else if (ma >= 21.0) { namur.textContent = "NAMUR NE 43: FAULT — Overrange saturation (≥ 21.0 mA)"; namur.style.color = "var(--fault)"; }
+      else if (ma < 3.8 || ma > 20.5) { namur.textContent = "NAMUR NE 43: Warning — outside nominal 4–20 mA band"; namur.style.color = "var(--orange)"; }
+      else { namur.textContent = "NAMUR NE 43: Normal measuring range (3.8 – 20.5 mA)"; namur.style.color = "var(--ok)"; }
+    }
+    updateModbus();
+    updateLoop();
+  </script>
+</body>
+</html>
